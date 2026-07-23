@@ -1,0 +1,33 @@
+MUTHOOT FINCORP LIMITED
+(Registered NBFC - Gold Loan Division)
+Branch: Andheri West, Mumbai - 400058
+
+GOLD LOAN ACCOUNT STATEMENT
+Statement Date: 12-Jun-2026
+
+Customer Name        : Ramesh Kumar Yadav
+Loan Account Number  : MFL/AW/2025/448291
+Scheme               : Muthoot One Percent Loan
+
+Loan Details
+------------------------------------------------
+Principal Disbursed  : Rs. 4,50,000
+Interest Rate        : 21.50% per annum
+Tenure               : 12 months
+Disbursement Date    : 15-Jan-2026
+Maturity Date        : 14-Jan-2027
+Outstanding Principal: Rs. 4,50,000 (bullet repayment)
+Interest Accrued     : Rs. 40,313
+
+Collateral Details
+------------------------------------------------
+Gross Weight of Gold : 62.40 grams
+Net Weight (22K eq.) : 58.10 grams
+Appraised Value      : Rs. 6,12,000
+Current LTV          : 73.5%
+
+Repayment Track      : Regular. No overdue amounts.
+All interest serviced on time.
+
+This is a system generated statement and does not
+require a signature.

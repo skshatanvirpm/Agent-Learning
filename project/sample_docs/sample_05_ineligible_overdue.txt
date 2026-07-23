@@ -1,0 +1,35 @@
+RUPEEK CAPITAL (Lending Partner: Federal Bank)
+Gold Loan Account Statement
+Serviced at: Whitefield, Bengaluru
+
+Statement Date: 30-May-2026
+
+Customer: Mr. Abdul Rasheed Khan
+Loan ID : RPK/FB/2025/90112
+
+Loan Terms
+----------------------------------------
+Principal          : Rs. 5,20,000
+Interest Rate      : 19.80% per annum
+Tenure             : 12 months
+Disbursement Date  : 10-Sep-2025
+Maturity Date      : 09-Sep-2026
+
+Collateral
+----------------------------------------
+Net Gold Weight    : 64.9 grams (22K)
+Appraised Value    : Rs. 6,05,000
+Current LTV        : 85.9%  (breached due to
+                     interest capitalisation and
+                     gold price movement)
+
+Repayment Conduct
+----------------------------------------
+Interest overdue since : February 2026
+Overdue amount         : Rs. 34,320
+Days Past Due (DPD)    : 109 days
+Account classification : SMA-2
+
+NOTICE: Auction proceedings may be initiated as per
+terms of the pledge agreement if dues are not
+cleared within 15 days of this statement.
