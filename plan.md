@@ -4,7 +4,7 @@
 
 **Method:** Core agent concepts remain in strict dependency order. Every topic follows the inverted pyramid: **80/20 decision summary + JTBD → definition → first-principles mechanism → architecture/production consequences → deeper detail/analogy → checks**. For each pillar, the order is **teach all sub-pillars → clear doubts and informal checks → formal quiz gate (≥70-80%) → mini-build**. No project code is written before the relevant concepts clear the quiz gate.
 
-**Technical-ownership lens:** At every relevant pillar, connect the concept to five questions: why it exists, where it sits in the architecture, how its code works, how it is tested and fails safely, and what it means for deployment/operations. Tanveer writes the learning code and must be able to explain, run, test, modify, and debug what AI helps create.
+**Technical-ownership lens:** At every relevant pillar, connect the concept to five questions: why it exists, where it sits in the architecture, how its implementation works, how it is tested and fails safely, and what it means for deployment/operations. Codex/AI writes and tests the code; Tanveer must be able to explain and defend each component's JTBD, data flow, architectural decisions, tests, failure modes, and operational implications. Teach syntax only when Tanveer explicitly asks.
 
 ---
 
@@ -18,7 +18,7 @@
 - **1.5 Temperature & sampling** — why the same prompt gives different answers; when you want determinism (lending!) vs creativity
 - **1.6 Prompting as programming** — instructions, examples (few-shot), constraints; the prompt is your spec
 
-**Mini-build:** Playground prompt that extracts lender name + interest rate from a loan paragraph.
+**Mini-build:** One Python/OpenAI Responses API call that extracts lender name + stated interest rate from a synthetic loan statement.
 
 ---
 

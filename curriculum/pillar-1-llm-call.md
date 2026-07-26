@@ -1231,4 +1231,517 @@ Terminology correction: say API **integration** or tool execution, not "Python c
 Re-quiz only the weak areas rather than repeating all ten questions: state handoff, extraction-call message split, temperature-zero mechanics, deterministic-vs-LLM allocation, and missing-data failure controls.
 
 ---
-*Next: formal Pillar 1 quiz (including deferred 1.5 tuning) → score ≥80% → only after clearing it, write the Pillar 1 mini-build.*
+
+## Pillar 1 focused re-quiz — Attempt 2 (2026-07-25)
+
+**Score: 89/100 — CLEARED (pass mark: 80).**
+
+| Question | Score | Result |
+|---|---:|---|
+| State handoff | 18/20 | Correct: LLM output is written to LangGraph state and read by the Python savings node. Refinement: state is the data; a checkpointer persists it. |
+| Stable vs per-case messages | 16/20 | Correct core split. Stable instructions define job/rules/output/failure behaviour; per-case input contains the actual document/data. |
+| Temperature 0 | 18/20 | Correct: greedy/near-greedy selection chooses the 50% top-ranked wrong token. |
+| Responsibility allocation | 20/20 | Correct allocation across OCR, LLM, schema/validation, Python/BRE, frontend/API, and human gate. |
+| Missing-tenure failure chain | 17/20 | Strong prompt→nullable schema→validation→bounded retry→human-review chain. Add failed cases to the regression eval set; schema validation checks shape/types, while evidence checks verify factual support. |
+
+### Final refinements
+
+1. A savings node reads the value from state; it does not need to “save” it again unless producing a new state update.
+2. Temperature 0 selects the top-ranked token; describe this as greedy/near-greedy selection, not merely “zero randomness.”
+3. Schema validation checks structure and types. Comparing the extracted tenure against document evidence is a separate factual-validation step.
+4. After human review, add the failure case to the eval set and rerun regression tests before changing/promoting the prompt.
+
+Pillar 1 concepts are cleared. Project-code gate is now open for the Pillar 1 mini-build.
+
+---
+
+## Pillar 1 active-recall summary debrief (2026-07-26)
+
+Tanveer's seven-topic summary showed a sound overall mental model. The following wording repairs keep the mechanism and control boundaries precise:
+
+1. **LLM mechanism:** During training, statistical patterns are encoded in the model's weights. During inference, the model uses those weights plus the current context to rank and generate the next token repeatedly; it does not explicitly retrieve a stored answer.
+2. **Statelessness:** Statelessness means the model retains no case memory between independent calls. It does not mean an LLM application can never retrieve external data—application code can supply retrieved text, tool results, or replayed history in a new call.
+3. **Context window:** The whole request must fit within the model's token limit. An oversized request is rejected or truncated by the surrounding application; information omitted through truncation is unavailable. Even information inside a long context can be missed through distraction or weak salience.
+4. **Messages:** Stable system/developer instructions define the node's standing job and rules; the user message carries per-application data. Instruction hierarchy is useful model behaviour, not a hard security or policy-enforcement boundary.
+5. **Temperature and sampling:** Temperature reshapes token probabilities; sampling is the selection process. Temperature does not measure truth or add a fixed quantity of randomness. At temperature 0, providers normally use greedy/near-greedy top-token selection, so a high-ranked wrong answer can repeat.
+6. **Prompting as programming:** A strong prompt contract defines the goal/task, expected input, output contract, rules, missing-data behaviour, and optional examples. Prompt instructions are soft constraints; schema enforcement, deterministic business rules, validation, and human approval live outside the prompt.
+7. **Evals:** The correct term is **regression evals**, not recursive evals. A fixed representative dataset and expected outcomes are rerun after prompt/model changes to measure system performance. Validation checks one runtime output; evals measure behaviour across many cases. Full eval implementation belongs to Pillar 9.
+
+Important concepts to retain alongside the seven-topic summary:
+
+- The application carries extracted facts between calls in state; the LLM itself does not remember them.
+- Use the LLM for probabilistic interpretation of unstructured content. Use Python/BRE for eligibility, plausibility thresholds, routing, and savings calculations.
+- Few-shot examples can improve format and task interpretation but can also bias outputs.
+- Missing-data safety is a chain: explicit `not_found` instruction → nullable schema → structural and evidence validation → bounded retry → human escalation → regression eval case.
+
+*Next: configure the OpenAI SDK and secret-safe `OPENAI_API_KEY`, then type the Pillar 1 extraction mini-build.*
+
+---
+
+## Pillar 1 mini-build — Python foundation 0.1 (2026-07-26)
+
+### The 80/20 mental model
+
+The first executable slice is deliberately small:
+
+`synthetic statement → Python program → OpenAI API → model response → terminal`
+
+- A **Python file** is a saved list of instructions.
+- The **Python interpreter** reads and executes those instructions.
+- The **terminal** is a text interface for telling the computer where to work and which program to run.
+- A **package** is reusable code written by another developer. The `openai` package helps Python communicate with OpenAI.
+- An **API** is a defined way for one program to request work from another service.
+- An **API key** identifies and authorizes the OpenAI account. It is a secret, not application input.
+
+### Why setup comes before project code
+
+1. `cd "<project path>"` moves the terminal into the intended project directory. Without it, commands may create files elsewhere.
+2. `python3 -m venv .venv` creates a project-specific Python environment. Without isolation, packages from unrelated projects can conflict.
+3. `source .venv/bin/activate` makes that environment active in the current terminal. Without activation, installation or execution may use a different Python environment.
+4. `python -m pip install openai python-dotenv` installs the OpenAI SDK and the small package that loads local environment variables.
+5. `.env` stores `OPENAI_API_KEY` outside Python source code. It is plain text, not encryption, so `.gitignore` must exclude it and the key must never be pasted into chat or committed.
+
+### First implementation boundary
+
+No LangGraph, eligibility rules, savings calculations, OCR, frontend, or deployment yet. First prove one complete learning loop: read one synthetic text file, send one focused prompt, receive one response, and inspect it.
+
+### Checks
+
+1. What is the difference between a Python file and the Python interpreter?
+2. What job does the terminal perform?
+3. Why does this project use a virtual environment?
+4. What is the difference between an API and an API key?
+5. Why is placing the API key directly inside a Python file unsafe?
+
+### Clarification: JTBD of the first end-to-end flow
+
+A **synthetic statement** is an intentionally invented but realistic loan document used for learning and testing. It contains no real customer's data. Its job is to give the system a safe, repeatable input whose expected lender and interest rate are already known.
+
+The more precise flow is:
+
+`synthetic statement → Python coordinator → OpenAI API gateway → model → Python receives result → terminal displays result`
+
+| Section | JTBD |
+|---|---|
+| Synthetic statement | Provide safe, realistic, repeatable test input with a known expected answer. |
+| Python program | Coordinate the workflow: read the file, construct the request, call the API, receive the response, and decide what to do next. |
+| OpenAI API | Authenticate the caller and carry a correctly formatted request to the model service, then return its response. |
+| Model | Interpret the unstructured statement and probabilistically identify the lender and stated interest rate. |
+| Extracted result | Turn document content into a smaller result that later application steps can use. |
+| Terminal | Make the result or error visible to the developer for learning, testing, and debugging; it is not the final customer interface. |
+
+The Python program is the **coordinator**, not the language analyst. In this first mini-build, the model interprets the document; Python controls the journey around that model call.
+
+### JTBD explain-back debrief (2026-07-26)
+
+The Python/API/model boundary was understood correctly: Python coordinates, the API authenticates and transports the request/response, and the model performs probabilistic interpretation. Using the terminal as the first developer interface also correctly avoids premature frontend work.
+
+Two refinements:
+
+1. **Synthetic provenance:** the sample resembles common real-world loan-statement formats, but it must not be copied from or derived from an identifiable real customer's record. This project uses invented data only.
+2. **Ground truth versus model input:** the developer/test designer knows that `sample_01_clean_statement.txt` should produce lender `Muthoot Fincorp Limited` and rate `21.50% p.a.`. Those known expected values are the test's **ground truth**. The model is not separately given those answers; it must extract them from the statement. Comparing actual output with ground truth is how the system is evaluated.
+
+The terminal's main JTBD at this stage is fast developer feedback—seeing outputs and errors—although it can also support a basic technical demonstration.
+
+### Focused correction check — CLEARED (2026-07-26)
+
+Tanveer correctly identified that the developer/test system owns the known expected result, while the extraction model is not separately given it. Synthetic data should be invented from domain knowledge rather than created by copying a specific real customer's document and merely changing the name.
+
+Terminology refinement: synthetic data is **created** or **generated**, not trained. A model may help generate it using learned domain patterns, but a human still reviews the result for realism, internal consistency, and accidental personal information.
+
+### Mini-build architecture preview: what lives where (2026-07-26)
+
+The first mini-build uses one Python workflow file, but not everything belongs inside that file:
+
+```text
+project/
+├── .env                              secret API key
+├── requirements.txt                  package/dependency list
+├── sample_docs/
+│   └── sample_01_clean_statement.txt synthetic input data
+└── extract_statement.py              workflow coordinator
+```
+
+The future `extract_statement.py` is organized conceptually as:
+
+```text
+1. Imports
+2. Load configuration/API key
+3. Read the external statement file
+4. Define the stable prompt contract
+5. Create the OpenAI client
+6. Send instructions + document through the API
+7. Receive the model response
+8. Display the result
+```
+
+| Component | Location in the mini-build | Reason |
+|---|---|---|
+| Prompt job, rules, failure instructions, requested format | Initially a text value inside the Python file | Keeps the first learning example visible in one place. |
+| Synthetic statement | Separate file under `sample_docs/` | Input changes per case and should not be embedded in stable program instructions. |
+| API key | Separate `.env` file | A secret must not be hard-coded or committed with source code. |
+| Context window | Property of the selected remote model, not a block inside the file | Python controls what content is sent but cannot enlarge the model's capacity. |
+| Output request | Prompt text in Pillar 1 | This is a soft formatting instruction; deterministic schema enforcement and validation are added in Pillar 2. |
+| OpenAI model | OpenAI's service, outside the local project | Python accesses it through the API rather than storing the model locally. |
+| Response | Temporarily held by a Python variable, then printed | Lets the program use the returned value after the API call ends. |
+
+The single-file design is a learning choice, not the final production architecture. Later, prompts, configuration, schemas, tests, and business logic will be separated when their complexity justifies separate files.
+
+### Architecture explain-back debrief (2026-07-26)
+
+**Result: 3/5 concepts understood.** API-key separation, Python not controlling the model's context window, and Python-as-orchestrator versus prompt-as-model-instruction were understood.
+
+Focused repairs:
+
+1. **Instruction versus data versus variable**
+
+   ```text
+   External file                   Python instruction                    Runtime memory
+   sample_01_clean_statement.txt → read this file and store its text → statement_text
+   ```
+
+   - The document itself stays in `sample_docs/`.
+   - A line of Python will instruct the computer to open and read that file.
+   - The read content is temporarily stored in a named variable such as `statement_text`.
+   - The API request sends that variable's content together with the prompt.
+
+   The Python file therefore contains the **reading mechanism**, not a permanently embedded copy of every statement.
+
+2. **Why one Python file first**
+
+   One file reduces navigation and coordination overhead while learning. It lets Tanveer trace the complete `read → send → receive → display` journey from top to bottom. Separate files become valuable later when code grows, is reused, needs independent testing, or has different ownership. Starting with many files now would add architecture complexity without improving the first learning outcome.
+
+### Focused architecture re-check — CLEARED (2026-07-26)
+
+Tanveer correctly described the complete responsibility chain:
+
+```text
+Python reads external text without interpreting it
+→ Python sends statement + prompt through the API
+→ the LLM probabilistically interprets the content
+→ the LLM returns an answer guided by the prompt/output request
+→ Python receives the response and holds it in a variable
+```
+
+Storage refinement: a normal Python variable holds the response temporarily in runtime memory. The value disappears when the program stops unless application code explicitly writes it to a file, database, LangGraph state/checkpoint, or another persistent store.
+
+The one-file decision was also correctly justified: minimize initial learning/navigation overhead and preserve a visible end-to-end flow; split components later when size, reuse, independent testing, ownership, prompt management, or configuration management creates a real need.
+
+### PDF, OCR, and LLM responsibility boundary (2026-07-26)
+
+A PDF is a container, not necessarily plain text:
+
+- A **digital PDF** can contain machine-readable text. Python can call a PDF parser to extract it; OCR may not be needed.
+- A **scanned PDF** can contain only page images. Opening it gives Python file bytes, not meaningful characters. An OCR or vision step must convert/interpret pixels before field extraction.
+
+OCR and LLM extraction have different jobs:
+
+| Component | JTBD |
+|---|---|
+| PDF parser | Recover existing machine-readable text from a digital PDF. |
+| OCR/vision | Convert or interpret visible page pixels as words and characters. |
+| LLM extraction | Decide which visible content represents business fields such as lender and rate. |
+| Python | Orchestrate the selected path and carry inputs/results between components. |
+
+Three valid architectures exist:
+
+1. `digital PDF → Python PDF parser → text → LLM`
+2. `scanned PDF → dedicated OCR/document service → extracted text/confidence → LLM`
+3. `PDF → OpenAI file input with a vision-capable model → extracted fields`
+
+In OpenAI's current Responses API file-input flow, PDF processing includes both extracted text and page images for a vision-capable model. Therefore Python can upload/send the PDF and OpenAI's processing/model pipeline can handle its textual and visual content. This is convenient for an MVP, but the output remains probabilistic and still needs validation.
+
+The Pillar 1 mini-build deliberately starts with `.txt` to isolate and teach one LLM call. OCR/PDF ingestion is a separate capability and should not obscure the first learning objective.
+
+### Python file reading: disk → runtime variable (2026-07-26)
+
+For the plain-text mini-build, the local mechanism is:
+
+```text
+file on disk
+→ `open(...)` creates a file connection
+→ `.read()` reads the file's bytes
+→ UTF-8 decoding converts bytes into characters
+→ `document_text` refers to the resulting string in runtime memory
+→ leaving the `with` block automatically closes the file connection
+```
+
+The first code pattern is:
+
+```python
+with open("sample_docs/sample_01_clean_statement.txt", "r", encoding="utf-8") as document_file:
+    document_text = document_file.read()
+
+print(document_text)
+```
+
+Line-by-line roles:
+
+1. `open(...)` is a built-in Python function that asks the operating system to open a file.
+2. The quoted path is a string describing the file's location relative to the directory from which the program is run.
+3. `"r"` means read-only mode; the program is not allowed to overwrite the statement.
+4. `encoding="utf-8"` defines how stored bytes are converted into readable characters.
+5. `as document_file` gives the open file connection a temporary variable name.
+6. The colon starts the `with` block; the indented line belongs to it.
+7. `document_file.read()` reads all text and returns a Python string.
+8. `=` assigns that returned string to the name `document_text`.
+9. Exiting the `with` block closes the file even if a later operation fails.
+10. `print(document_text)` displays the string for developer verification; it does not interpret or permanently save it.
+
+`document_file` and `document_text` are different:
+
+| Name | Holds/refers to |
+|---|---|
+| `document_file` | The temporary open connection to the disk file. |
+| `document_text` | The actual character string copied into memory for the running program. |
+
+Common failures are `FileNotFoundError` for a wrong path, `PermissionError` when the process cannot read the file, and `UnicodeDecodeError` when the chosen encoding does not match the stored bytes.
+
+### Learning-mode correction and runtime data flow (2026-07-26)
+
+Tanveer does not want syntax-level Python training or to type project code. Codex will write and test implementation code. Tanveer's ownership target is conceptual and architectural: explain every component's JTBD, how data moves, why decisions were made, where failures occur, how tests detect them, and how the system operates.
+
+For a local text document, the precise mechanism is:
+
+```text
+persistent SSD/storage
+→ filesystem locates the path
+→ Python process asks the operating system to open it
+→ operating system returns a file handle/connection
+→ storage bytes are read into the process
+→ UTF-8 decoding converts bytes into a text string
+→ a Python variable name refers to that string in RAM
+```
+
+Core components:
+
+| Component | JTBD |
+|---|---|
+| SSD/storage | Preserve files after the program or computer stops. |
+| Filesystem/path | Organize files and provide an address for locating one. |
+| Operating system | Mediate access to hardware/files and enforce permissions. |
+| Python process | The currently running instance of the program; coordinate the workflow. |
+| RAM/runtime memory | Provide fast, temporary workspace for the running program. |
+| File handle | Represent the temporary open connection to a file. |
+| Bytes | Raw stored data read from the file. |
+| Encoding/decoding | Map raw bytes to human-readable characters. |
+| String | The document represented as text inside the running program. |
+| Variable | A name that refers to a value, such as the document string, in runtime memory. |
+
+“Copy into a variable” does not move or delete the original file. The disk file remains unchanged. Python creates a text value in the process's RAM and gives that value a name such as `document_text`. When the process ends, the operating system reclaims that temporary memory. The value survives only if code explicitly writes it to persistent storage.
+
+The complete first mini-build flow will be:
+
+```text
+local statement on disk
+→ Python runtime text in RAM
+→ prompt text also in RAM
+→ OpenAI SDK builds an HTTPS request
+→ OpenAI API authenticates and forwards it
+→ model tokenizes and interprets the request
+→ generated response returns through the API
+→ Python SDK parses it
+→ response text is held temporarily in RAM
+→ terminal displays it
+→ process ends and temporary values disappear
+```
+
+### Where the reusable prompt lives (2026-07-26)
+
+The same logical prompt has a persistent source and temporary runtime representations:
+
+```text
+SSD: prompt definition saved in the Python source file
+→ RAM: Python creates `prompt_text` while the program runs
+→ API request: Python sends a copy over HTTPS
+→ model context: the model uses it for that call
+→ run ends: local RAM is released; the model does not automatically reuse that context in a new independent call
+→ SSD: the saved prompt definition remains for the next run
+```
+
+For the first one-file mini-build, the stable prompt contract will be stored as text inside `extract_statement.py`, so it is persisted and versioned with the source code. The synthetic statement remains a separate variable-input file.
+
+| Lifecycle representation | Location | Lifetime |
+|---|---|---|
+| Stable prompt definition | Python source file on SSD/Git | Persists across runs |
+| Runtime prompt value | Python process RAM | Exists while the program runs |
+| Combined prompt + statement request | Python RAM/network request | Exists for the API call |
+| Model context | OpenAI processing environment | Used for that inference request |
+
+Provider-side API storage or logging is a separate retention-policy concern; it is not the model remembering the prompt for the next independent call.
+
+Later, the prompt can move to a separate versioned `.txt`/`.md` file or a prompt-management service when independent editing, testing, versioning, or ownership justifies it. Its JTBD remains the same; only its storage and management location changes.
+
+### Project-folder decision (2026-07-26)
+
+The repository already has one implementation root:
+
+```text
+gold-loan-bt-agent/
+└── project/
+    ├── requirements.txt
+    ├── sample_docs/
+    └── src/
+```
+
+Creating a sibling `project_1/` would create two possible project roots, forcing duplicated inputs/dependencies or cross-folder paths. The recommended decision is to keep `project/` as the single implementation root and place the first mini-build there. If multiple genuinely independent applications are created later, introduce a deliberate `projects/<descriptive-name>/` structure rather than ambiguous numbered folders.
+
+### Pillar 1 mini-build implemented: component view (2026-07-26)
+
+Codex created `project/extract_statement.py` as the single workflow file. The component flow is:
+
+```text
+.env API key + saved prompt + synthetic statement
+→ Python runtime configuration and text values
+→ OpenAI Responses API request
+→ GPT-5.6 Luna extraction
+→ response text in Python runtime memory
+→ terminal output
+```
+
+The prompt contract extracts only lender and stated interest rate, treats the document as untrusted data, forbids inference/calculation, returns `not_found` for absent/unclear values, and requests exactly two output lines. This remains a soft output contract; deterministic schema enforcement belongs to Pillar 2.
+
+Offline verification completed:
+
+- OpenAI SDK and `python-dotenv` installed in the ignored `.venv`.
+- Python compilation passed.
+- `.env` is excluded by Git.
+- A blank key stops execution before any network request.
+- The real synthetic document is successfully read.
+- A fake API client verified the intended model, request controls, input document, and returned-text flow.
+
+The live call remains pending because only Tanveer can supply the private API key.
+
+### Pillar 1 mini-build live result — PASSED (2026-07-26)
+
+The first live OpenAI Responses API call completed successfully.
+
+| Field | Ground truth | Model output | Result |
+|---|---|---|---|
+| Lender | `MUTHOOT FINCORP LIMITED` | `MUTHOOT FINCORP LIMITED` | Pass |
+| Interest rate | `21.50% per annum` | `21.50% per annum` | Pass |
+
+Runtime trace:
+
+```text
+statement and prompt definitions on SSD
+→ Python loads temporary text values into RAM
+→ Python SDK sends instructions + document through the Responses API
+→ GPT-5.6 Luna performs probabilistic field extraction
+→ API returns response text
+→ Python holds it temporarily in RAM
+→ terminal displays the two lines
+```
+
+This single passing case proves that the integration path works; it does not prove general extraction reliability. Pillar 2 will replace the soft two-line output request with schema-constrained structured output and deterministic validation, then test missing/noisy cases.
+
+### Project inventory and activation status (2026-07-26)
+
+The Pillar 1 runtime uses `.env`, `.venv`, `extract_statement.py`, `requirements.txt`, and `sample_docs/sample_01_clean_statement.txt`. `__pycache__` is disposable Python-generated acceleration data. The remaining synthetic documents and `src/nodes`/`src/tools` scaffolds are intentionally inactive until later lessons require them.
+
+`Untitled` is not an application component and was not created by the mini-build. It contains a saved copy of Tanveer's earlier `project_1` folder question, likely from an accidental editor save; it has no runtime effect and can be removed when explicitly requested.
+
+Important distinctions:
+
+- `.env` is active secret configuration; `.env.example` is an inactive, safe onboarding template.
+- `.venv` holds the local interpreter/packages; `requirements.txt` declares desired dependencies but does not install them by itself.
+- `__pycache__` can be deleted and regenerated; source code and configuration remain the authoritative inputs.
+- `src/` is future modular architecture; the current one-file mini-build intentionally runs from `extract_statement.py`.
+
+### How the program starts and uses RAM (2026-07-26)
+
+From the `project/` directory, the explicit run command is:
+
+```text
+.venv/bin/python extract_statement.py
+```
+
+This means: use the Python interpreter installed inside this project's private `.venv` to execute `extract_statement.py`. Each execution creates a new operating-system process and a new live OpenAI API request.
+
+Simplified startup mechanism:
+
+```text
+terminal command
+→ operating system locates `.venv/bin/python`
+→ operating system creates a Python process and allocates runtime memory
+→ interpreter reads and compiles `extract_statement.py` into executable bytecode
+→ imports load referenced packages
+→ top-level constants and function definitions are created
+→ the program calls `main`
+→ configuration, document, request, and response values are created as needed
+→ program prints the result and exits
+→ operating system reclaims the process memory
+```
+
+The whole project folder is not loaded into RAM. The running process uses:
+
+- the Python interpreter and relevant imported modules;
+- an executable in-memory representation of `extract_statement.py`;
+- constant values such as the prompt, paths, and model name;
+- runtime values created when needed: API key, document text, API client, request, response, and result.
+
+Unused sample documents, `src/nodes`, `src/tools`, `.env.example`, `requirements.txt`, and unrelated files are not loaded by this program.
+
+Python generally compiles the module before executing it. Function definitions become available in memory, but a function's operations run only when that function is called. The prompt value is created during module loading; the API key is loaded when `.env` is read; the document text is loaded when the document-reading function runs; and the response appears only after the API returns.
+
+The model context is separate from local RAM: Python sends selected prompt/document content over the API to OpenAI's remote processing environment.
+
+### Exact model-visible prompt and input (2026-07-26)
+
+In the Responses API call, model-visible text is split into:
+
+1. `instructions`: the stable extraction contract containing job, definitions, rules, missing-data behaviour, and requested two-line output.
+2. `input`: the complete contents of `sample_01_clean_statement.txt`, surrounded by `<document>` and `</document>` clarity tags.
+
+Broadly, the full **prompt/context sent to the model** is both blocks together. The separation preserves the stable-versus-variable boundary:
+
+```text
+stable instructions from `EXTRACTION_PROMPT`
++
+variable statement text from `document_text`
+```
+
+The request also sends non-text controls: model `gpt-5.6-luna`, reasoning effort `none`, maximum output of 200 tokens, and `store=False`. These configure processing but are not document/prompt text.
+
+The API key is sent only to the API gateway for authentication; it is not included as model-visible prompt text. Python code, local file paths, other sample documents, `.env.example`, `requirements.txt`, terminal commands, and unrelated files are not sent.
+
+### Current failure-handling gap (2026-07-26)
+
+Tanveer correctly identified that the Pillar 1 mini-build proves connectivity, not extraction reliability.
+
+What the current script handles:
+
+- missing local API key;
+- OpenAI/API transport errors;
+- a soft prompt instruction to return `not_found` when a field is absent or unclear.
+
+What it does not yet handle:
+
+- the model ignoring the two-line output contract;
+- missing or extra fields;
+- a wrong lender or rate returned with confidence;
+- a value not supported by document evidence;
+- blurry/noisy/unsupported document classification;
+- bounded retry and human escalation;
+- regression measurement across the sample set.
+
+Runtime validation and evals perform different jobs. Runtime validation inspects one live result and can reject, retry, or escalate it. Evals run a representative dataset against known expected outcomes to measure behaviour before/after prompt or model changes; evals do not repair a live extraction.
+
+Reliability sequence:
+
+```text
+Pillar 1: successful model/API integration
+→ Pillar 2: schema-constrained output + deterministic structural/evidence checks
+→ bounded retry/human escalation as the workflow matures
+→ Pillar 9: formal regression evals and observability
+```
+
+---
+
+## Pillar 1 completion record (2026-07-26)
+
+**Status: COMPLETE — formal quiz 89/100; live mini-build ground truth 2/2.**
+
+Tanveer demonstrated the required 80/20 ownership of LLM next-token generation, statelessness, context windows, messages and roles, temperature/sampling, prompting as a soft program, Python/API/model responsibility boundaries, SSD-to-RAM runtime flow, secret handling, stable instructions versus variable input, and the difference between a working integration and a reliable production extraction system.
+
+The completed mini-build reads one synthetic statement, sends a focused prompt and document through the OpenAI Responses API, and prints the extracted lender and stated rate. Its deliberate limitation—free-form text with no deterministic output/evidence validation—creates the entry problem for Pillar 2: Structured Output.

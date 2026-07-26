@@ -1,5 +1,5 @@
 # Installed progressively as pillars unlock them
-anthropic          # Pillar 1+ (or openai, whichever key is used)
+openai             # Pillar 1+ (selected provider)
 python-dotenv      # Pillar 1+ (API keys)
 pydantic           # Pillar 2+ (structured output validation)
 langgraph          # Pillar 4+ (state, nodes, graphs)
