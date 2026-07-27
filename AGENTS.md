@@ -9,7 +9,7 @@ Before teaching or implementing:
 1. Read `progress.md` and resume from **Next step**.
 2. Read the relevant section of `plan.md`.
 3. Read `CLAUDE.md`, which is the canonical shared learning and implementation contract for both Codex and Claude.
-4. Read the relevant file under `curriculum/` before continuing a lesson.
+4. Read the relevant files under `curriculum/pillar-<number>/` before continuing a lesson.
 
 Follow all rules in `CLAUDE.md`, including the teach-before-code gate, curriculum order, quiz gates, synthetic-data restriction, technical-ownership standard, and learning optimization protocol.
 

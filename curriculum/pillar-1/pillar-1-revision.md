@@ -1,7 +1,7 @@
 # Pillar 1 Revision — The LLM Call
 
 > Use this file for revision.
-> Full lesson history, doubts, corrections, and quiz records: `pillar-1-llm-call.md`.
+> Full lesson history, doubts, corrections, and quiz records: [pillar-1-llm-call.md](pillar-1-llm-call.md).
 
 ## Completion evidence
 

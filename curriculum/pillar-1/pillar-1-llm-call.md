@@ -1,6 +1,6 @@
 # Pillar 1 — The LLM Call
 
-*Lessons appended as taught. Revise here instead of re-asking.*
+*Complete lesson history, doubts, corrections, quizzes, and implementation record.*
 
 ---
 

@@ -10,7 +10,7 @@
 
 ## Standing preferences (Tanveer)
 - After EVERY section/sub-section, ask first-principles check questions ("What is this? Explain it to me") before moving on. These are informal checks; the formal quiz-master gate still runs at pillar end.
-- All lessons/doubts/debriefs must be stored in curriculum/*.md — at the end of the curriculum they will be compiled into a book.
+- Store each pillar's lessons, doubts, debriefs, and revision guide under `curriculum/pillar-<number>/` — at the end of the curriculum they will be compiled into a book.
 - Present every lesson as an **inverted pyramid**: must-know conclusion and 80/20/JTBD first; then mechanism and architecture; then production implications, failure modes, and optional depth; exercises/checks last.
 - Teach Tanveer as the end-to-end technical owner—not only a PM: requirements, architecture, coding with AI, testing, DevOps, cloud deployment, security, operations, and user delivery.
 - AI-assisted code must never remain an architectural black box. Tanveer must understand and explain component JTBD, data flow, decisions, tests, failures, and operations; Codex writes and tests the code.
@@ -86,4 +86,7 @@
 | 2026-07-26 | Exact model-visible request explained | – | Separated stable `instructions`, variable tagged document `input`, non-text API controls, gateway-only API key, and local data that is never sent | Tanveer explains which two text blocks enter model context, then completes the mini-build debrief |
 | 2026-07-26 | Mini-build failure-handling boundary identified | – | Confirmed current script handles missing key/API errors and soft `not_found`, but lacks schema, factual/evidence validation, retry/escalation, and regression evals; distinguished runtime controls from offline evals | Close Pillar 1 integration scope, then begin Pillar 2 reliability layer |
 | 2026-07-26 | Pillar 1 — COMPLETE | 89/100 | Completed 1.1–1.6, conceptual corrections, OpenAI one-call mini-build, offline safety tests, live 2/2 ground-truth extraction, and failure-boundary review | Begin Pillar 2.1 — Why prose is not parseable |
-| 2026-07-26 | Pillar 1 revision audit | – | Confirmed the 1,747-line full chapter contains all lessons and corrections; created a concise corrected `pillar-1-revision.md` with final mental models, mini-build architecture, failure boundaries, ten recall questions, and 1/3/7-day revision schedule | Use the revision file for recall; begin Pillar 2.1 |
+| 2026-07-26 | Pillar 1 revision audit | – | Confirmed the 1,747-line full chapter contains all lessons and corrections; created `curriculum/pillar-1/pillar-1-revision.md` with final mental models, mini-build architecture, failure boundaries, ten recall questions, and 1/3/7-day revision schedule | Use the revision file for recall; begin Pillar 2.1 |
+| 2026-07-26 | Curriculum folder reorganization | – | Moved the full Pillar 1 chapter and revision guide into `curriculum/pillar-1/`; updated durable references for one-folder-per-pillar organization | Create `curriculum/pillar-2/` when Pillar 2.1 teaching begins |
+| 2026-07-26 | Pillar 2 curriculum folder created | – | Added tracked `curriculum/pillar-2/` with the planned full-chapter and revision-file structure | Start section 2.1 in a new chat |
+| 2026-07-27 | Curriculum navigation and GitHub delivery | – | Added `curriculum/README.md`, verified one-folder-per-pillar structure and reading order, and prepared all required non-secret files for GitHub | Start Pillar 2.1 in a new chat |
